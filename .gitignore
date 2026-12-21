@@ -1,0 +1,25 @@
+
+# Môi trường Python
+venv/
+.venv/
+env/
+
+# File Python phát sinh
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Cấu hình môi trường
+.env
+
+# Cấu hình VS Code cá nhân
+.vscode/
+
+# File hệ thống
+.DS_Store
+Thumbs.db
+
+# File kiểm thử
+.pytest_cache/
+.coverage
+htmlcov/
