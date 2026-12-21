@@ -1,3 +1,4 @@
+**Mã môn học:** NET_262702309_11
 
 # UDM_10 - Hệ thống tải lên nhiều tập tin
 
@@ -19,13 +20,13 @@ Hệ thống sử dụng ngôn ngữ Python và giao thức TCP Socket để th�
 
 ## 3. Công nghệ sử dụng
 
-| Công nghệ | Mục đích |
-|---|---|
-| Python | Ngôn ngữ lập trình chính |
+| Công nghệ  | Mục đích                                          |
+| ---------- | ------------------------------------------------- |
+| Python     | Ngôn ngữ lập trình chính                          |
 | TCP Socket | Giao tiếp và truyền dữ liệu giữa Client và Server |
-| PySide6 | Xây dựng giao diện người dùng |
-| Threading | Xử lý các tác vụ đồng thời |
-| SQLite | Lưu lịch sử tải lên (nếu triển khai) |
+| PySide6    | Xây dựng giao diện người dùng                     |
+| Threading  | Xử lý các tác vụ đồng thời                        |
+| SQLite     | Lưu lịch sử tải lên (nếu triển khai)              |
 
 ## 4. Chức năng dự kiến
 
@@ -50,4 +51,8 @@ Hệ thống sử dụng ngôn ngữ Python và giao thức TCP Socket để th�
 
 ## 7. Tiến độ thực hiện
 
-Dự án đang trong giai đoạn khởi tạo và phân tích yêu cầu.
+# Dự án đang trong giai đoạn khởi tạo và phân tích yêu cầu.
+
+# UDM_10-MultiFileUpload
+
+NET_262702309_11 - UDM_10 Upload nhieu file
