@@ -48,7 +48,17 @@ Hệ thống sử dụng ngôn ngữ Python và giao thức TCP Socket để th�
 
 ## 6. Thành viên nhóm
 
-Đang cập nhật.
+## 6. Thành viên nhóm
+
+| STT | Họ và Tên | MSSV |
+|:---:|---|:---:|
+| 1 | Hồ Tuấn Khang | Chưa cập nhật |
+| 2 | Đinh Quang Huy | Chưa cập nhật |
+| 3 | Võ Hoàng Hoài | Chưa cập nhật |
+| 4 | Huỳnh Thanh Nhân | Chưa cập nhật |
+| 5 | Lê Nguyễn Hoàng Phát | Chưa cập nhật |
+| 6 | Đinh Chí Trung | Chưa cập nhật |
+
 
 ## 7. Tiến độ thực hiện
 
