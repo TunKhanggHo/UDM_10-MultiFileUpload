@@ -128,6 +128,10 @@ def is_safe_filename(filename: str) -> bool:
         return False
     if "\x00" in filename:
         return False
+    if any(ord(char) < 32 for char in filename):
+        return False
+    if ":" in filename:
+        return False
     if "/" in filename or "\\" in filename:
         return False
     if PureWindowsPath(filename).is_absolute():
@@ -135,7 +139,7 @@ def is_safe_filename(filename: str) -> bool:
     if filename.rstrip(". ") != filename:
         return False
 
-    stem = filename.split(".", 1)[0].upper()
+    stem = filename.split(".", 1)[0].rstrip(" .").upper()
     reserved_names = {
         "CON", "PRN", "AUX", "NUL",
         "COM1", "COM2", "COM3", "COM4", "COM5",

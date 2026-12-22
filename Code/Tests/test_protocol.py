@@ -64,6 +64,11 @@ def test_is_safe_filename_rejects_paths():
     assert is_safe_filename("report.pdf")
     assert not is_safe_filename("../report.pdf")
     assert not is_safe_filename("C:\\report.pdf")
+    assert not is_safe_filename("C:report.pdf")
+    assert not is_safe_filename("report\x00.pdf")
+    assert not is_safe_filename("report\n.pdf")
+    assert not is_safe_filename("CON.txt")
+    assert not is_safe_filename("LPT1 .txt")
     assert not is_safe_filename("")
     assert not is_safe_filename("CON")
 
