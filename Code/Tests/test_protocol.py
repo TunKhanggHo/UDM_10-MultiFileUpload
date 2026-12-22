@@ -1,5 +1,6 @@
 import os
 import socket
+import struct
 import sys
 
 import pytest
@@ -33,6 +34,17 @@ def test_json_framing_round_trip():
         message = {"type": UPLOAD_START, "filename": "sample.txt", "size": 12}
         send_json(server, message)
         assert recv_json(client) == message
+    finally:
+        server.close()
+        client.close()
+
+
+def test_recv_json_rejects_zero_length_payload():
+    server, client = socket.socketpair()
+    try:
+        server.sendall(struct.pack("!I", 0))
+        with pytest.raises(ProtocolError, match="JSON payload size 0"):
+            recv_json(client)
     finally:
         server.close()
         client.close()
