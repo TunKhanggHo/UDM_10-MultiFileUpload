@@ -21,6 +21,15 @@ UPLOAD_END = "UPLOAD_END"
 UPLOAD_OK = "UPLOAD_OK"
 UPLOAD_ERROR = "UPLOAD_ERROR"
 
+CONFLICT_RENAME = "rename"
+CONFLICT_OVERWRITE = "overwrite"
+CONFLICT_SKIP = "skip"
+CONFLICT_POLICIES = (
+    CONFLICT_RENAME,
+    CONFLICT_OVERWRITE,
+    CONFLICT_SKIP,
+)
+
 ERROR_INVALID_METADATA = "INVALID_METADATA"
 ERROR_FILE_TOO_LARGE = "FILE_TOO_LARGE"
 ERROR_FILENAME = "INVALID_FILENAME"
@@ -146,6 +155,7 @@ def validate_upload_metadata(metadata: dict) -> str:
     filename = metadata.get("filename")
     size = metadata.get("size")
     sha256 = metadata.get("sha256")
+    get_conflict_policy(metadata)
 
     if not is_safe_filename(filename):
         raise ProtocolError(ERROR_FILENAME)
@@ -162,6 +172,14 @@ def validate_upload_metadata(metadata: dict) -> str:
         raise ProtocolError(ERROR_INVALID_METADATA) from exc
 
     return filename
+
+
+def get_conflict_policy(metadata: dict) -> str:
+    """Return and validate the conflict policy from upload metadata."""
+    policy = metadata.get("conflict_policy", CONFLICT_RENAME)
+    if policy not in CONFLICT_POLICIES:
+        raise ProtocolError(ERROR_INVALID_METADATA)
+    return policy
 
 
 # Compatibility aliases for callers that prefer shorter names.
