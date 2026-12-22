@@ -2,6 +2,8 @@ import os
 import socket
 import sys
 
+import pytest
+
 
 sys.path.insert(
     0,
@@ -9,11 +11,19 @@ sys.path.insert(
 )
 
 from Shared.protocol import (  # noqa: E402
+    CONFLICT_OVERWRITE,
+    CONFLICT_POLICIES,
+    CONFLICT_RENAME,
+    CONFLICT_SKIP,
+    ERROR_INVALID_METADATA,
     UPLOAD_START,
+    ProtocolError,
     calculate_sha256,
+    get_conflict_policy,
     is_safe_filename,
     recv_json,
     send_json,
+    validate_upload_metadata,
 )
 
 
@@ -44,3 +54,31 @@ def test_is_safe_filename_rejects_paths():
     assert not is_safe_filename("C:\\report.pdf")
     assert not is_safe_filename("")
     assert not is_safe_filename("CON")
+
+
+def test_conflict_policy_defaults_to_rename():
+    metadata = {
+        "type": UPLOAD_START,
+        "filename": "report.pdf",
+        "size": 12,
+        "sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+    }
+
+    assert get_conflict_policy(metadata) == CONFLICT_RENAME
+    assert validate_upload_metadata(metadata) == "report.pdf"
+
+
+@pytest.mark.parametrize(
+    "policy",
+    [CONFLICT_RENAME, CONFLICT_OVERWRITE, CONFLICT_SKIP],
+)
+def test_conflict_policy_accepts_supported_values(policy):
+    assert policy in CONFLICT_POLICIES
+    assert get_conflict_policy({"conflict_policy": policy}) == policy
+
+
+def test_conflict_policy_rejects_unknown_value():
+    with pytest.raises(ProtocolError) as exc:
+        get_conflict_policy({"conflict_policy": "replace"})
+
+    assert str(exc.value) == ERROR_INVALID_METADATA
