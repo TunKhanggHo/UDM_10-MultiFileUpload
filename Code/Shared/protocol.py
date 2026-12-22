@@ -83,9 +83,10 @@ def recv_json(sock: socket.socket) -> dict:
     header = recv_exact(sock, HEADER_SIZE)
     length = struct.unpack("!I", header)[0]
 
-    if length > MAX_JSON_SIZE:
+    if length <= 0 or length > MAX_JSON_SIZE:
         raise ProtocolError(
-            f"JSON payload size {length} exceeds the {MAX_JSON_SIZE} byte limit"
+            f"JSON payload size {length} must be between 1 "
+            f"and {MAX_JSON_SIZE} bytes"
         )
 
     payload = recv_exact(sock, length)
