@@ -1,65 +1,130 @@
+# UDM_10 — Upload nhiều file (Multi-File Upload)
 
-# UDM_10 - Hệ thống tải lên nhiều tập tin
+Đồ án môn học **Lập trình Ứng dụng Mạng** — Nhóm **`NET_262702309_11`**
 
-**Mã môn học:** NET_262702309_11
+---
 
-**Tên đề tài:** Upload nhiều file (Upload Multiple Files)
+## 1. Thông tin nhóm & Phân công công việc
 
-## 1. Giới thiệu đề tài
+* **Mã nhóm:** `NET_262702309_11`
+* **Mã đề tài:** `UDM_10` — Upload nhiều file
+* **Repository:** `UDM_10-MultiFileUpload`
+* **Công nghệ:** Python (TCP Socket, Multi-threading, Desktop GUI)
+* **Giới hạn đồng thời công bố:** Tối đa **3 file upload song song** từ Client (`MAX_CONCURRENT_UPLOADS = 3`), các file còn lại được xếp trong hàng đợi (Queue).
 
-Đề tài xây dựng một hệ thống cho phép người dùng tải lên nhiều tập tin từ máy tính cá nhân đến máy chủ thông qua mạng máy tính.
+| Thành viên | Vai trò | Branch | File phụ trách |
+| :--- | :--- | :--- | :--- |
+| **TV 1 — Hồ Tuấn Khang** (`TunKhanggHo`) | Leader, Shared Protocol & Config | `feat/khang-shared-protocol` | `Code/Shared/protocol.py`, `Code/Shared/config_loader.py`, `config.json`, `requirements.txt` |
+| **TV 2 — Chitrung** | Server Core & File Receiver | `feat/trung-server-core` | `Code/Server/server.py`, `Code/Server/handler.py` |
+| **TV 3 — Thanh Nhãn** | Server Rules, Log & Validation | `feat/nhan-server-rules-log` | `Code/Server/rules.py`, `Code/Server/logger.py` |
+| **TV 4 — *(Điền tên)*** | Client Network & Upload Queue | `feat/tv4-client-uploader` | `Code/Client/task_model.py`, `Code/Client/uploader.py` |
+| **TV 5 — *(Điền tên)*** | Client GUI (Drag & Drop) | `feat/tv5-client-gui` | `Code/Client/widgets.py`, `Code/Client/client_gui.py` |
+| **TV 6 — *(Điền tên)*** | Tests, Stress Test & Tài liệu | `test/tv6-stress-and-docs` | `Code/Tests/*`, `DOCX/`, `PPTX/`, `Extra/` |
 
-Hệ thống sử dụng ngôn ngữ Python và giao thức TCP Socket để thực hiện việc truyền dữ liệu giữa máy khách (Client) và máy chủ (Server).
+---
 
-## 2. Mục tiêu
+## 2. Tính năng chính (bám sát yêu cầu UDM_10)
 
-- Tìm hiểu cách giao tiếp giữa Client và Server.
-- Tìm hiểu lập trình mạng bằng Python Socket.
-- Xây dựng chức năng tải lên nhiều tập tin.
-- Theo dõi tiến trình tải lên của từng tập tin.
-- Xử lý các lỗi có thể xảy ra trong quá trình truyền dữ liệu.
+* **Kéo thả nhiều file:** Hỗ trợ kéo thả một hoặc nhiều file vào khu vực upload trên giao diện Desktop GUI (và nút chọn file).
+* **Trạng thái riêng từng file:** Hiển thị rõ 4 trạng thái *Chờ (Pending)*, *Đang tải (Uploading)*, *Hoàn tất (Completed)*, *Lỗi (Failed)*.
+* **Tiến trình & Tốc độ:** Hiển thị thanh progress bar (`%`) và tốc độ upload (`KB/s` hoặc `MB/s`) riêng cho từng file.
+* **Hàng đợi & Giới hạn đồng thời:** Sử dụng `ThreadPoolExecutor(max_workers=3)` để upload tối đa 3 file cùng lúc.
+* **Cô lập lỗi:** Lỗi ở 1 file (rớt mạng, quá dung lượng, file bị xóa...) không làm dừng các file còn lại.
+* **Xử lý trùng tên trên Server:** Hỗ trợ 3 quy tắc `rename` (mặc định — đổi thành `file (1).ext`), `overwrite` (ghi đè), và `skip` (bỏ qua).
+* **Phạm vi loại trừ:** Không triển khai Pause/Resume để tránh trùng phạm vi với đề tài `UDM_12`.
 
-## 3. Công nghệ sử dụng
+---
 
-| Công nghệ | Mục đích |
-|---|---|
-| Python | Ngôn ngữ lập trình chính |
-| TCP Socket | Giao tiếp và truyền dữ liệu giữa Client và Server |
-| PySide6 | Xây dựng giao diện người dùng |
-| Threading | Xử lý các tác vụ đồng thời |
-| SQLite | Lưu lịch sử tải lên (nếu triển khai) |
+## 3. Kiến trúc & Giao thức mạng
 
-## 4. Chức năng dự kiến
+* **Mô hình:** Client–Server qua **TCP Socket** (giao tiếp qua 2 tiến trình riêng biệt hoặc 2 máy trong cùng mạng LAN).
+* **Cấu trúc message (Framing):** Header độ dài cố định 4 bytes (`struct.pack('!I', length)`) + **JSON Metadata** + luồng **Binary Chunks (64 KB)**.
+* **Kiểm tra toàn vẹn dữ liệu:** File đang upload dở được lưu tạm dạng `.part`. Sau khi nhận đủ byte, Server đối chiếu mã **SHA-256**; nếu khớp mới đổi tên thành file chính thức, nếu lệch sẽ xóa file `.part` và trả mã lỗi.
+* **Cấu hình linh hoạt:** IP, Port, kích thước chunk, số luồng tối đa, thư mục lưu
 
-- Chọn nhiều tập tin từ máy tính.
-- Kết nối Client với Server.
-- Tải lên nhiều tập tin.
-- Hiển thị tiến trình tải lên.
-- Hiển thị trạng thái tải lên.
-- Xử lý lỗi trong quá trình truyền tập tin.
-- Xử lý trường hợp trùng tên tập tin.
+---
 
-## 5. Cấu trúc dự án
+## 4. Cấu trúc thư mục dự án
 
-- `Code/`: Chứa mã nguồn chương trình.
-- `DOCX/`: Chứa tài liệu báo cáo.
-- `Extra/`: Chứa tài liệu và tài nguyên bổ sung.
-- `PPTX/`: Chứa bài thuyết trình.
+```text
+UDM_10-MultiFileUpload/
+├── Code/
+│   ├── Shared/                  # TV 1 - Khang
+│   │   ├── protocol.py          # TCP framing 4-byte + JSON, SHA-256, mã lỗi & constants
+│   │   └── config_loader.py     # Hàm đọc cấu hình từ config.json
+│   ├── Server/                  # TV 2 - Chitrung & TV 3 - Thanh Nhãn
+│   │   ├── config.json          # IP, Port, upload_dir, max_file_size, timeout
+│   │   ├── server.py            # TCP Server đa luồng, SO_REUSEADDR, dọn .part rác
+│   │   ├── handler.py           # Nhận chunk 64 KB, lưu .part, đối chiếu SHA-256
+│   │   ├── rules.py             # Validate metadata, xử lý trùng tên (rename/overwrite/skip)
+│   │   └── logger.py            # Ghi log sự kiện ra console & file .log
+│   ├── Client/                  # TV 4 & TV 5
+│   │   ├── config.json          # IP, Port mặc định, MAX_CONCURRENT_UPLOADS = 3
+│   │   ├── task_model.py        # Model trạng thái file (Chờ/Đang tải/Xong/Lỗi, %, tốc độ)
+│   │   ├── uploader.py          # Queue, ThreadPoolExecutor(3), check_connection(), cô lập lỗi
+│   │   ├── widgets.py           # Component giao diện (item file, progress bar, badge)
+│   │   └── client_gui.py        # Cửa sổ GUI chính kéo thả nhiều file
+│   └── Tests/                   # TV 6 (Kiểm thử toàn diện)
+│       ├── gen_files.py         # Sinh file test nhiều kích thước (nhỏ, vừa, lớn)
+│       ├── test_protocol.py     # Test đóng/mở gói JSON header, chặn độ dài rác, path traversal
+│       ├── test_upload.py       # Test upload nhiều file, queue, trùng tên, cô lập lỗi & mất kết nối
+│       ├── test_file_integrity.py # Test đối chiếu SHA-256 & đảm bảo file lỗi (.part) bị xóa
+│       └── stress_test.py       # Stress/Performance Test ở >= 2 mức tải (MB/s, CPU/RAM)
+├── DOCX/                        # Báo cáo Word (.docx, tối đa 15 trang)
+├── PPTX/                        # Slide thuyết trình (.pptx)
+├── Extra/                       # Ảnh, log kết quả test & stress test làm bằng chứng
+├── .gitignore
+├── requirements.txt
+└── README.md
+```
 
-## 6. Thành viên nhóm
+---
 
-## 6. Thành viên nhóm
+## 5. Yêu cầu môi trường & Hướng dẫn chạy
 
-| STT | Họ và Tên | MSSV |
-|:---:|---|:---:|
-| 1 | Hồ Tuấn Khang | Chưa cập nhật |
-| 2 | Đinh Quang Huy | Chưa cập nhật |
-| 3 | Võ Hoàng Hoài | Chưa cập nhật |
-| 4 | Huỳnh Thanh Nhân | Chưa cập nhật |
-| 5 | Lê Nguyễn Hoàng Phát | Chưa cập nhật |
-| 6 | Đinh Chí Trung | Chưa cập nhật |
+### Yêu cầu môi trường
+* **Python:** 3.10 trở lên
+* Cài đặt các thư viện cần thiết:
+  ```bash
+  pip install -r requirements.txt
+  ```
 
+### Chạy ứng dụng
+1. **Khởi động Server:**
+   ```bash
+   python Code/Server/server.py
+   ```
+2. **Khởi động Client (GUI):**
+   ```bash
+   python Code/Client/client_gui.py
+   ```
+3. *(Tùy chọn)* Chỉnh sửa IP, Port, thư mục lưu trữ trong `Code/Server/config.json` và `Code/Client/config.json`.
 
-## 7. Tiến độ thực hiện
+### Chạy kiểm thử (Tests)
+```bash
+pytest Code/Tests/
+```
+Chạy stress test (≥ 2 mức tải):
+```bash
+python Code/Tests/stress_test.py
+```
 
-Dự án đang trong giai đoạn khởi tạo và phân tích yêu cầu.
+---
+
+## 6. Quy trình làm việc GitHub
+
+* Không push code trực tiếp lên nhánh `main`.
+* Trước khi bắt đầu tính năng mới:
+  ```bash
+  git checkout main
+  git pull origin main
+  git checkout -b <ten-branch-cua-ban>
+  ```
+* Commit bằng tài khoản GitHub cá nhân với tiền tố rõ nghĩa (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
+* Tạo **Pull Request** để Leader (`TunKhanggHo`) review và merge vào `main`.
+
+---
+
+## 7. Video Demo & Báo cáo
+
+* **Link video demo / báo cáo:** *(Cập nhật link Google Drive hoặc YouTube tại đây)*
