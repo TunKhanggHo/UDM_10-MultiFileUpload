@@ -49,10 +49,10 @@
 ```text
 UDM_10-MultiFileUpload/
 ├── Code/
-│   ├── Shared/                  # TV 1 - Khang
+│   ├── Shared/                  # TV 1
 │   │   ├── protocol.py          # TCP framing 4-byte + JSON, SHA-256, mã lỗi & constants
 │   │   └── config_loader.py     # Hàm đọc cấu hình từ config.json
-│   ├── Server/                  # TV 2 - Chitrung & TV 3 - Thanh Nhãn
+│   ├── Server/                  # TV 2 & TV 3
 │   │   ├── config.json          # IP, Port, upload_dir, max_file_size, timeout
 │   │   ├── server.py            # TCP Server đa luồng, SO_REUSEADDR, dọn .part rác
 │   │   ├── handler.py           # Nhận chunk 64 KB, lưu .part, đối chiếu SHA-256
