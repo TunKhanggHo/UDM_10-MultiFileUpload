@@ -7,6 +7,13 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any, Mapping
 
+from .protocol import (
+    CHUNK_SIZE,
+    CONFLICT_POLICIES as PROTOCOL_CONFLICT_POLICIES,
+    CONFLICT_RENAME,
+    MAX_FILE_SIZE,
+)
+
 
 class ConfigError(ValueError):
     """Raised when a JSON configuration is missing or invalid."""
@@ -16,17 +23,17 @@ DEFAULT_SERVER_CONFIG = {
     "host": "127.0.0.1",
     "port": 5000,
     "upload_dir": "uploads",
-    "max_file_size": 1024 * 1024 * 1024,
+    "max_file_size": MAX_FILE_SIZE,
     "timeout": 30,
-    "chunk_size": 64 * 1024,
-    "conflict_policy": "rename",
+    "chunk_size": CHUNK_SIZE,
+    "conflict_policy": CONFLICT_RENAME,
 }
 
 DEFAULT_CLIENT_CONFIG = {
     "host": "127.0.0.1",
     "port": 5000,
     "timeout": 30,
-    "chunk_size": 64 * 1024,
+    "chunk_size": CHUNK_SIZE,
     "max_concurrent_uploads": 3,
 }
 
@@ -34,7 +41,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SERVER_CONFIG_PATH = PROJECT_ROOT / "Code" / "Server" / "config.json"
 DEFAULT_CLIENT_CONFIG_PATH = PROJECT_ROOT / "Code" / "Client" / "config.json"
 
-CONFLICT_POLICIES = ("rename", "overwrite", "skip")
+CONFLICT_POLICIES = PROTOCOL_CONFLICT_POLICIES
 
 
 def _deep_merge(defaults: Mapping[str, Any], values: Mapping[str, Any]) -> dict:
@@ -121,7 +128,7 @@ def validate_server_config(config: Mapping[str, Any]) -> dict:
     _require_positive_int(result, "timeout")
     _require_positive_int(result, "chunk_size")
 
-    conflict_policy = result.get("conflict_policy", "rename")
+    conflict_policy = result.get("conflict_policy", CONFLICT_RENAME)
     if conflict_policy not in CONFLICT_POLICIES:
         raise ConfigError(
             "conflict_policy must be one of: " + ", ".join(CONFLICT_POLICIES)

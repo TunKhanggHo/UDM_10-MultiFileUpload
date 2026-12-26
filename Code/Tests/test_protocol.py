@@ -12,6 +12,9 @@ sys.path.insert(
 
 from Shared.config_loader import (  # noqa: E402
     ConfigError,
+    DEFAULT_CLIENT_CONFIG,
+    DEFAULT_SERVER_CONFIG,
+    CONFLICT_POLICIES as CONFIG_CONFLICT_POLICIES,
     load_client_config,
     load_json_config,
     load_server_config,
@@ -20,11 +23,13 @@ from Shared.config_loader import (  # noqa: E402
 )
 
 from Shared.protocol import (  # noqa: E402
+    CHUNK_SIZE,
     CONFLICT_OVERWRITE,
     CONFLICT_POLICIES,
     CONFLICT_RENAME,
     CONFLICT_SKIP,
     ERROR_INVALID_METADATA,
+    MAX_FILE_SIZE,
     UPLOAD_START,
     ProtocolError,
     calculate_sha256,
@@ -204,3 +209,10 @@ def test_json_loader_uses_defaults_for_missing_file(tmp_path):
     )
 
     assert config == {"host": "127.0.0.1", "port": 5000}
+
+
+def test_config_loader_reuses_protocol_constants():
+    assert CONFIG_CONFLICT_POLICIES == CONFLICT_POLICIES
+    assert DEFAULT_SERVER_CONFIG["chunk_size"] == CHUNK_SIZE
+    assert DEFAULT_CLIENT_CONFIG["chunk_size"] == CHUNK_SIZE
+    assert DEFAULT_SERVER_CONFIG["max_file_size"] == MAX_FILE_SIZE
