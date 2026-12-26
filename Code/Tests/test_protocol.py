@@ -5,10 +5,18 @@ import sys
 
 import pytest
 
-
 sys.path.insert(
     0,
     os.path.abspath(os.path.join(os.path.dirname(__file__), "..")),
+)
+
+from Shared.config_loader import (  # noqa: E402
+    ConfigError,
+    load_client_config,
+    load_json_config,
+    load_server_config,
+    validate_client_config,
+    validate_server_config,
 )
 
 from Shared.protocol import (  # noqa: E402
@@ -99,3 +107,100 @@ def test_conflict_policy_rejects_unknown_value():
         get_conflict_policy({"conflict_policy": "replace"})
 
     assert str(exc.value) == ERROR_INVALID_METADATA
+
+
+def test_load_json_config_merges_defaults(tmp_path):
+    config_path = tmp_path / "config.json"
+    config_path.write_text(
+        '{"host": "192.168.1.10", "port": 6000}',
+        encoding="utf-8",
+    )
+
+    config = load_json_config(
+        config_path,
+        {"host": "127.0.0.1", "port": 5000, "timeout": 30},
+    )
+
+    assert config == {
+        "host": "192.168.1.10",
+        "port": 6000,
+        "timeout": 30,
+    }
+
+
+def test_load_json_config_rejects_invalid_json(tmp_path):
+    config_path = tmp_path / "config.json"
+    config_path.write_text("{bad json", encoding="utf-8")
+
+    with pytest.raises(ConfigError, match="Invalid JSON"):
+        load_json_config(config_path)
+
+
+def test_load_json_config_rejects_non_object(tmp_path):
+    config_path = tmp_path / "config.json"
+    config_path.write_text("[1, 2, 3]", encoding="utf-8")
+
+    with pytest.raises(ConfigError, match="must be a JSON object"):
+        load_json_config(config_path)
+
+
+def test_server_config_validation(tmp_path):
+    config_path = tmp_path / "server.json"
+    config_path.write_text(
+        '{"host": "0.0.0.0", "port": 5001, "upload_dir": "received"}',
+        encoding="utf-8",
+    )
+
+    config = load_server_config(config_path)
+
+    assert config["host"] == "0.0.0.0"
+    assert config["port"] == 5001
+    assert config["upload_dir"] == "received"
+    assert config["conflict_policy"] == "rename"
+
+
+def test_server_config_rejects_invalid_port():
+    with pytest.raises(ConfigError, match="port"):
+        validate_server_config(
+            {
+                "host": "127.0.0.1",
+                "port": True,
+                "upload_dir": "uploads",
+                "max_file_size": 1024,
+                "timeout": 30,
+                "chunk_size": 65536,
+                "conflict_policy": "rename",
+            }
+        )
+
+
+def test_client_config_accepts_uppercase_concurrency_alias():
+    config = validate_client_config(
+        {
+            "host": "127.0.0.1",
+            "port": 5000,
+            "timeout": 30,
+            "chunk_size": 65536,
+            "MAX_CONCURRENT_UPLOADS": 3,
+        }
+    )
+
+    assert config["max_concurrent_uploads"] == 3
+
+
+def test_missing_config_uses_defaults(tmp_path):
+    server = load_server_config(tmp_path / "missing-server.json")
+    client = load_client_config(tmp_path / "missing-client.json")
+
+    assert server["port"] == 5000
+    assert server["conflict_policy"] == "rename"
+    assert client["max_concurrent_uploads"] == 3
+
+
+def test_json_loader_uses_defaults_for_missing_file(tmp_path):
+    config = load_json_config(
+        tmp_path / "missing.json",
+        {"host": "127.0.0.1", "port": 5000},
+    )
+
+    assert config == {"host": "127.0.0.1", "port": 5000}
