@@ -1,0 +1,9 @@
+{
+  "host": "0.0.0.0",
+  "port": 5000,
+  "upload_dir": "uploads",
+  "max_file_size": 1073741824,
+  "timeout": 30,
+  "chunk_size": 65536,
+  "conflict_policy": "rename"
+}
