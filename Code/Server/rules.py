@@ -59,11 +59,41 @@ def validate_metadata(metadata: dict) -> ValidationResult:
 def resolve_target_path(upload_dir: str, filename: str) -> ValidationResult:
     """Normalize destination and ensure it stays inside upload_dir.
 
-    Expected:
-      - safe -> ACCEPT with target_path
-      - traversal/outside -> REJECT(protocol.ERROR_FILENAME)
+    Safe -> ACCEPT with target_path (absolute, normalized).
+    Unsafe name or path escaping upload_dir -> REJECT(protocol.ERROR_FILENAME).
     """
-    raise NotImplementedError
+    if not protocol.is_safe_filename(filename):
+        return ValidationResult(
+            action=Action.REJECT,
+            error_code=protocol.ERROR_FILENAME,
+            message="Unsafe filename",
+        )
+
+    base_dir = Path(upload_dir).resolve()
+    target = (base_dir / filename).resolve()
+
+    try:
+        target.relative_to(base_dir)
+    except ValueError:
+        return ValidationResult(
+            action=Action.REJECT,
+            error_code=protocol.ERROR_FILENAME,
+            message="Target path escapes upload directory",
+        )
+
+    if target == base_dir:
+        return ValidationResult(
+            action=Action.REJECT,
+            error_code=protocol.ERROR_FILENAME,
+            message="Target path is the upload directory itself",
+        )
+
+    return ValidationResult(
+        action=Action.ACCEPT,
+        filename=filename,
+        target_path=str(target),
+        message="Target path is safe",
+    )
 
 
 def apply_conflict_policy(upload_dir: str, filename: str, policy: str) -> ValidationResult:
