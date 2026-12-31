@@ -5,11 +5,17 @@ Status: skeleton only; logic is implemented in the following days.
 """
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
 from enum import Enum
+from pathlib import Path
 
-# TODO: adjust import to match how the repo imports Code/Shared/protocol.py
-import protocol
+# Cho phép import Code/Shared khi chạy từ Code/ hoặc từ thư mục gốc repo
+_CODE_DIR = Path(__file__).resolve().parent.parent
+if str(_CODE_DIR) not in sys.path:
+    sys.path.insert(0, str(_CODE_DIR))
+
+from Shared import protocol
 
 
 class Action(str, Enum):
