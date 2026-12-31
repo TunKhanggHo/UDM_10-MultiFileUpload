@@ -213,4 +213,29 @@ def validate_upload(metadata: dict, config: dict) -> ValidationResult:
     """Full pipeline for an UPLOAD_START message:
     validate_metadata -> resolve_target_path -> apply_conflict_policy.
     """
-    raise NotImplementedError
+    meta_result = validate_metadata(metadata)
+    if meta_result.action == Action.REJECT:
+        return meta_result
+
+    filename = meta_result.filename
+    config = config or {}
+    upload_dir = config.get("upload_dir", "uploads")
+    max_file_size = config.get("max_file_size", protocol.MAX_FILE_SIZE)
+
+    size = metadata.get("size")
+    if isinstance(size, int) and not isinstance(size, bool) and size > max_file_size:
+        return ValidationResult(
+            action=Action.REJECT,
+            error_code=protocol.ERROR_FILE_TOO_LARGE,
+            message=f"Declared size {size} exceeds configured limit {max_file_size} bytes",
+        )
+
+    path_result = resolve_target_path(upload_dir, filename)
+    if path_result.action == Action.REJECT:
+        return path_result
+
+    policy = metadata.get("conflict_policy")
+    if policy is None:
+        policy = config.get("conflict_policy", protocol.CONFLICT_RENAME)
+
+    return apply_conflict_policy(upload_dir, filename, policy)
