@@ -96,17 +96,80 @@ def resolve_target_path(upload_dir: str, filename: str) -> ValidationResult:
     )
 
 
+def _unique_filename(upload_dir: Path, filename: str) -> str:
+    """Return a non-existing name in upload_dir, keeping the extension."""
+    path = Path(filename)
+    stem = path.stem
+    suffix = path.suffix
+    counter = 1
+    candidate = filename
+    while (upload_dir / candidate).exists():
+        candidate = f"{stem} ({counter}){suffix}"
+        counter += 1
+    return candidate
+
+
 def apply_conflict_policy(upload_dir: str, filename: str, policy: str) -> ValidationResult:
     """Apply rename / overwrite / skip when destination already exists.
 
-    Expected:
-      - not exists -> ACCEPT
-      - rename     -> RENAME with new unique filename
-      - overwrite  -> OVERWRITE
-      - skip       -> SKIP
-      - invalid    -> REJECT(protocol.ERROR_INVALID_METADATA)
+    - not exists -> ACCEPT (keep filename)
+    - rename     -> RENAME with a new unique filename (extension kept)
+    - overwrite  -> OVERWRITE (caller may replace the existing file)
+    - skip       -> SKIP (caller must not write)
+    - invalid filename or policy -> REJECT
     """
-    raise NotImplementedError
+    if not protocol.is_safe_filename(filename):
+        return ValidationResult(
+            action=Action.REJECT,
+            error_code=protocol.ERROR_FILENAME,
+            message="Unsafe filename",
+        )
+    if policy not in protocol.CONFLICT_POLICIES:
+        return ValidationResult(
+            action=Action.REJECT,
+            error_code=protocol.ERROR_INVALID_METADATA,
+            message=f"Invalid conflict policy: {policy}",
+        )
+
+    base_dir = Path(upload_dir).resolve()
+    target = (base_dir / filename).resolve()
+    if target.parent != base_dir:
+        return ValidationResult(
+            action=Action.REJECT,
+            error_code=protocol.ERROR_FILENAME,
+            message="Target path escapes upload directory",
+        )
+
+    if not target.exists():
+        return ValidationResult(
+            action=Action.ACCEPT,
+            filename=filename,
+            target_path=str(target),
+            message="File does not exist; accepted",
+        )
+
+    if policy == protocol.CONFLICT_SKIP:
+        return ValidationResult(
+            action=Action.SKIP,
+            filename=filename,
+            target_path=str(target),
+            message="File exists; skipped",
+        )
+    if policy == protocol.CONFLICT_OVERWRITE:
+        return ValidationResult(
+            action=Action.OVERWRITE,
+            filename=filename,
+            target_path=str(target),
+            message="File exists; will be overwritten",
+        )
+
+    new_name = _unique_filename(base_dir, filename)
+    return ValidationResult(
+        action=Action.RENAME,
+        filename=new_name,
+        target_path=str(base_dir / new_name),
+        message=f"File exists; renamed to {new_name}",
+    )
 
 
 def check_actual_size(declared_size: int, actual_size: int, max_file_size: int) -> ValidationResult:
