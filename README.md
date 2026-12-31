@@ -15,11 +15,11 @@
 | Thành viên                      | Vai trò                          | Branch                       | File phụ trách                                                                               |
 | :------------------------------ | :------------------------------- | :--------------------------- | :------------------------------------------------------------------------------------------- |
 | **TV 1 — Hồ Tuấn Khang**        | Leader, Shared Protocol & Config | `feat/khang-shared-protocol` | `Code/Shared/protocol.py`, `Code/Shared/config_loader.py`, `config.json`, `requirements.txt` |
-| **TV 2 — Đinh Quang Huy**       | Server Core & File Receiver      | `feat/trung-server-core`     | `Code/Server/server.py`, `Code/Server/handler.py`                                            |
+| **TV 2 — Đinh Quang Huy**       | Server Core & File Receiver      | `feat/huy-server-core`     | `Code/Server/server.py`, `Code/Server/handler.py`                                            |
 | **TV 3 — Huỳnh Thanh Nhân**     | Server Rules, Log & Validation   | `feat/nhan-server-rules-log` | `Code/Server/rules.py`, `Code/Server/logger.py`                                              |
-| **TV 4 — Đinh Chí Trung**       | Client Network & Upload Queue    | `feat/tv4-client-uploader`   | `Code/Client/task_model.py`, `Code/Client/uploader.py`                                       |
-| **TV 5 — Le Nguyễn Hoàng Phát** | Client GUI (Drag & Drop)         | `feat/tv5-client-gui`        | `Code/Client/widgets.py`, `Code/Client/client_gui.py`                                        |
-| **TV 6 — Võ Hoàng Hoài**        | Tests, Stress Test & Tài liệu    | `test/tv6-stress-and-docs`   | `Code/Tests/*`, `DOCX/`, `PPTX/`, `Extra/`                                                   |
+| **TV 4 — Đinh Chí Trung**       | Client Network & Upload Queue    | `feat/trung-client-uploader`   | `Code/Client/task_model.py`, `Code/Client/uploader.py`                                       |
+| **TV 5 — Le Nguyễn Hoàng Phát** | Client GUI (Drag & Drop)         | `feat/phat-client-gui`        | `Code/Client/widgets.py`, `Code/Client/client_gui.py`                                        |
+| **TV 6 — Võ Hoàng Hoài**        | Tests, Stress Test & Tài liệu    | `test/hoai-stress-and-docs`   | `Code/Tests/*`, `DOCX/`, `PPTX/`, `Extra/`                                                   |
 
 ---
 
