@@ -1,7 +1,6 @@
 """Validation rules and file-handling policy for the upload server (UDM_10).
 
 Owner: TV3 - Server Rules, Log & Validation.
-Status: skeleton only; logic is implemented in the following days.
 """
 from __future__ import annotations
 
@@ -38,11 +37,23 @@ class ValidationResult:
 def validate_metadata(metadata: dict) -> ValidationResult:
     """Validate upload-start metadata via protocol.validate_upload_metadata.
 
-    Expected:
-      - valid -> ACCEPT with filename = safe filename
-      - ProtocolError(code) -> REJECT with error_code = code
+    Valid metadata -> ACCEPT with filename = safe filename.
+    protocol.ProtocolError(code) -> REJECT with error_code = code.
     """
-    raise NotImplementedError
+    try:
+        filename = protocol.validate_upload_metadata(metadata)
+    except protocol.ProtocolError as exc:
+        code = str(exc) or protocol.ERROR_INVALID_METADATA
+        return ValidationResult(
+            action=Action.REJECT,
+            error_code=code,
+            message=f"Invalid upload metadata: {code}",
+        )
+    return ValidationResult(
+        action=Action.ACCEPT,
+        filename=filename,
+        message="Metadata is valid",
+    )
 
 
 def resolve_target_path(upload_dir: str, filename: str) -> ValidationResult:
