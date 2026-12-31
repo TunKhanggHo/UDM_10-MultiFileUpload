@@ -112,12 +112,38 @@ def apply_conflict_policy(upload_dir: str, filename: str, policy: str) -> Valida
 def check_actual_size(declared_size: int, actual_size: int, max_file_size: int) -> ValidationResult:
     """Compare real received size with declared size and configured limit.
 
-    Expected:
-      - actual_size > max_file_size -> REJECT(protocol.ERROR_FILE_TOO_LARGE)
-      - actual_size != declared_size -> REJECT(protocol.ERROR_INVALID_METADATA)
-      - otherwise -> ACCEPT
+    actual_size > max_file_size -> REJECT(protocol.ERROR_FILE_TOO_LARGE)
+    actual_size != declared_size -> REJECT(protocol.ERROR_INVALID_METADATA)
+    otherwise -> ACCEPT
     """
-    raise NotImplementedError
+    if not isinstance(declared_size, int) or not isinstance(actual_size, int):
+        return ValidationResult(
+            action=Action.REJECT,
+            error_code=protocol.ERROR_INVALID_METADATA,
+            message="File size must be an integer",
+        )
+    if declared_size < 0 or actual_size < 0:
+        return ValidationResult(
+            action=Action.REJECT,
+            error_code=protocol.ERROR_INVALID_METADATA,
+            message="File size must be non-negative",
+        )
+    if actual_size > max_file_size:
+        return ValidationResult(
+            action=Action.REJECT,
+            error_code=protocol.ERROR_FILE_TOO_LARGE,
+            message=f"File exceeds limit of {max_file_size} bytes",
+        )
+    if actual_size != declared_size:
+        return ValidationResult(
+            action=Action.REJECT,
+            error_code=protocol.ERROR_INVALID_METADATA,
+            message=f"Declared size {declared_size} does not match actual size {actual_size}",
+        )
+    return ValidationResult(
+        action=Action.ACCEPT,
+        message="File size is valid",
+    )
 
 
 def validate_upload(metadata: dict, config: dict) -> ValidationResult:
